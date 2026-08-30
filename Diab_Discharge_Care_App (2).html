@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diab Discharge Care</title>
+<style>
+  :root {
+    --bg:#f5fbff; --card:#ffffff; --primary:#1677c8; --primary2:#0f5f9f;
+    --text:#15324a; --muted:#667788; --border:#d9e7f2;
+    --green:#179c56; --yellow:#e2a800; --red:#d33b32;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Tahoma","Arial",sans-serif;background:linear-gradient(180deg,#eef8ff,#f9fcff);color:var(--text)}
+  .wrap{max-width:1050px;margin:0 auto;padding:18px}
+  .hero{background:linear-gradient(135deg,#1677c8,#51aee8);color:#fff;padding:22px;border-radius:20px;box-shadow:0 10px 28px rgba(22,119,200,.18);margin-bottom:16px}
+  .hero h1{margin:0 0 5px;font-size:28px} .hero p{margin:0;opacity:.95}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 5px 16px rgba(20,70,110,.06)}
+  .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  label.field{font-weight:700;font-size:14px;display:block}
+  input[type=text],input[type=date],textarea{width:100%;margin-top:6px;padding:11px 12px;border:1px solid #cbdde9;border-radius:10px;font:inherit;background:#fff}
+  textarea{min-height:80px;resize:vertical}
+  .score-guide{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+  .pill{background:#eef6fc;border:1px solid #d6e8f5;border-radius:999px;padding:7px 10px;font-size:13px}
+  table{width:100%;border-collapse:separate;border-spacing:0;overflow:hidden}
+  th,td{border-right:1px solid var(--border);border-bottom:1px solid var(--border);padding:9px;vertical-align:middle}
+  th:first-child,td:first-child{border-left:1px solid var(--border)} thead th{border-top:1px solid var(--border);background:#eaf5fc}
+  thead th:first-child{border-top-left-radius:10px} thead th:last-child{border-top-right-radius:10px}
+  .domain-row td{background:#d9effc;font-weight:800;padding:11px}
+  .num{width:48px;text-align:center;font-weight:700} .question{line-height:1.45}
+  .item-row td:nth-child(n+3){width:72px;text-align:center}
+  input[type=radio]{transform:scale(1.25);accent-color:var(--primary);cursor:pointer}
+  .critical{display:inline-block;margin-left:6px;color:#a43a00;background:#fff1db;border:1px solid #ffd19f;border-radius:999px;padding:2px 7px;font-size:11px;font-weight:700}
+  .result{display:grid;grid-template-columns:1fr 1fr 1.5fr;gap:12px;align-items:stretch}
+  .metric{border:1px solid var(--border);border-radius:15px;padding:14px;background:#fbfdff}
+  .metric .big{font-size:30px;font-weight:900;margin-top:5px}
+  .status{border-radius:15px;padding:14px;color:white;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;min-height:88px}
+  .status.neutral{background:#8293a1} .status.green{background:var(--green)} .status.yellow{background:var(--yellow)} .status.red{background:var(--red)}
+  .warning{margin-top:12px;padding:12px;border-radius:12px;background:#fff5e8;border:1px solid #ffd8a6;color:#8a4b00;display:none}
+  .actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+  button{border:none;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer;font:inherit}
+  .primary{background:var(--primary);color:white} .secondary{background:#eaf4fb;color:var(--primary2)} .danger{background:#fff0ef;color:#b62822}
+  .progress{height:12px;background:#e7eef4;border-radius:999px;overflow:hidden;margin-top:8px}
+  .bar{height:100%;width:0%;background:var(--primary);transition:width .2s}
+  .small{font-size:12px;color:var(--muted)}
+  .footer-note{font-size:13px;color:var(--muted);line-height:1.5}
+  @media(max-width:760px){.grid,.result{grid-template-columns:1fr} .wrap{padding:10px} .hero h1{font-size:23px} th,td{padding:7px 5px;font-size:13px} .item-row td:nth-child(n+3){width:47px}}
+  @media print{body{background:#fff} .actions{display:none} .hero{box-shadow:none} .card{box-shadow:none;break-inside:avoid} .item-row{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <h1>Diab Discharge Care</h1>
+    <p>แบบประเมินความพร้อมก่อนจำหน่ายผู้ป่วยเบาหวาน</p>
+  </section>
+
+  <section class="card">
+    <div class="grid">
+      <label class="field">ชื่อ–สกุลผู้ป่วย<input id="patientName" type="text" placeholder="กรอกชื่อผู้ป่วย"></label>
+      <label class="field">HN<input id="hn" type="text" placeholder="HN"></label>
+      <label class="field">AN<input id="an" type="text" placeholder="AN"></label>
+      <label class="field">วันที่ประเมิน<input id="assessDate" type="date"></label>
+      <label class="field" style="grid-column:1/-1">หอผู้ป่วย<input id="ward" type="text" placeholder="กรอกหอผู้ป่วย"></label>
+    </div>
+    <div class="score-guide">
+      <span class="pill"><b>0</b> = ไม่ทราบ/ปฏิบัติไม่ได้</span>
+      <span class="pill"><b>1</b> = ทราบหรือปฏิบัติได้บางส่วน ต้องแนะนำ</span>
+      <span class="pill"><b>2</b> = ทราบและปฏิบัติได้ถูกต้องด้วยตนเอง</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div style="display:flex;justify-content:space-between;gap:12px;align-items:end;flex-wrap:wrap">
+      <div><b>ความคืบหน้าในการประเมิน</b><div class="small" id="answeredText">ตอบแล้ว 0 / 40 ข้อ</div></div>
+      <div class="small">ระบบคำนวณคะแนนอัตโนมัติ</div>
+    </div>
+    <div class="progress"><div id="progressBar" class="bar"></div></div>
+  </section>
+
+  <section class="card" style="overflow:auto">
+    <table>
+      <thead><tr><th>ข้อ</th><th>รายการประเมิน</th><th>0</th><th>1</th><th>2</th></tr></thead>
+      <tbody>
+        <tr class="domain-row"><td colspan="5">ด้านที่ 1 ความรู้เกี่ยวกับโรคเบาหวาน</td></tr>
+    <tr class="item-row" data-item="1">
+      <td class="num">1</td>
+      <td class="question">อธิบายความหมายของโรคเบาหวานได้</td>
+      <td><label><input type="radio" name="q1" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q1" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q1" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="2">
+      <td class="num">2</td>
+      <td class="question">ทราบเป้าหมายการควบคุมระดับน้ำตาลตามแผนการรักษา</td>
+      <td><label><input type="radio" name="q2" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q2" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q2" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="3">
+      <td class="num">3</td>
+      <td class="question">ทราบสาเหตุ/ปัจจัยที่ทำให้ระดับน้ำตาลสูงหรือต่ำ</td>
+      <td><label><input type="radio" name="q3" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q3" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q3" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="4">
+      <td class="num">4</td>
+      <td class="question">ทราบภาวะแทรกซ้อนที่สำคัญของโรคเบาหวาน</td>
+      <td><label><input type="radio" name="q4" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q4" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q4" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="5">
+      <td class="num">5</td>
+      <td class="question">อธิบายความสำคัญของการควบคุมระดับน้ำตาลได้</td>
+      <td><label><input type="radio" name="q5" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q5" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q5" value="2"> 2</label></td>
+    </tr><tr class="domain-row"><td colspan="5">ด้านที่ 2 การใช้ยาและอินซูลิน</td></tr>
+    <tr class="item-row" data-item="6">
+      <td class="num">6</td>
+      <td class="question">บอกชื่อยา ขนาดยา และเวลารับประทาน/ใช้ยาได้</td>
+      <td><label><input type="radio" name="q6" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q6" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q6" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="7">
+      <td class="num">7</td>
+      <td class="question">อธิบายข้อควรระวังและผลข้างเคียงสำคัญของยาได้</td>
+      <td><label><input type="radio" name="q7" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q7" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q7" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="8">
+      <td class="num">8</td>
+      <td class="question">ทราบวิธีปฏิบัติเมื่อรับประทานยาผิดหรือลืมยา</td>
+      <td><label><input type="radio" name="q8" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q8" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q8" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="9">
+      <td class="num">9</td>
+      <td class="question">สาธิตการเตรียมและฉีดอินซูลินได้ถูกต้อง (ถ้ามี) <span class="critical">Critical</span></td>
+      <td><label><input type="radio" name="q9" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q9" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q9" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="10">
+      <td class="num">10</td>
+      <td class="question">ทราบวิธีเก็บอินซูลิน หมุนเวียนตำแหน่งฉีด และทิ้งเข็มอย่างปลอดภัย (ถ้ามี)</td>
+      <td><label><input type="radio" name="q10" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q10" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q10" value="2"> 2</label></td>
+    </tr><tr class="domain-row"><td colspan="5">ด้านที่ 3 การตรวจและควบคุมระดับน้ำตาล</td></tr>
+    <tr class="item-row" data-item="11">
+      <td class="num">11</td>
+      <td class="question">สาธิตการใช้เครื่องตรวจระดับน้ำตาลได้ถูกต้อง <span class="critical">Critical</span></td>
+      <td><label><input type="radio" name="q11" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q11" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q11" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="12">
+      <td class="num">12</td>
+      <td class="question">ทราบช่วงเวลาที่ควรตรวจระดับน้ำตาลตามแผนการรักษา</td>
+      <td><label><input type="radio" name="q12" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q12" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q12" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="13">
+      <td class="num">13</td>
+      <td class="question">สามารถอ่านและบันทึกค่าระดับน้ำตาลได้</td>
+      <td><label><input type="radio" name="q13" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q13" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q13" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="14">
+      <td class="num">14</td>
+      <td class="question">ทราบว่าเมื่อใดควรแจ้งบุคลากรสุขภาพจากค่าระดับน้ำตาลผิดปกติ</td>
+      <td><label><input type="radio" name="q14" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q14" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q14" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="15">
+      <td class="num">15</td>
+      <td class="question">สามารถนำผลระดับน้ำตาลไปใช้ดูแลตนเองตามคำแนะนำได้</td>
+      <td><label><input type="radio" name="q15" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q15" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q15" value="2"> 2</label></td>
+    </tr><tr class="domain-row"><td colspan="5">ด้านที่ 4 การรับประทานอาหาร</td></tr>
+    <tr class="item-row" data-item="16">
+      <td class="num">16</td>
+      <td class="question">เข้าใจหลักการเลือกอาหารสำหรับผู้ป่วยเบาหวาน</td>
+      <td><label><input type="radio" name="q16" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q16" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q16" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="17">
+      <td class="num">17</td>
+      <td class="question">สามารถควบคุมปริมาณอาหาร/คาร์โบไฮเดรตตามคำแนะนำได้</td>
+      <td><label><input type="radio" name="q17" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q17" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q17" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="18">
+      <td class="num">18</td>
+      <td class="question">หลีกเลี่ยงเครื่องดื่มหวานและอาหารที่มีน้ำตาลสูงได้</td>
+      <td><label><input type="radio" name="q18" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q18" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q18" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="19">
+      <td class="num">19</td>
+      <td class="question">เข้าใจความสำคัญของการรับประทานอาหารเป็นเวลา โดยเฉพาะเมื่อใช้ยา/อินซูลิน</td>
+      <td><label><input type="radio" name="q19" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q19" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q19" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="20">
+      <td class="num">20</td>
+      <td class="question">สามารถยกตัวอย่างเมนูอาหารที่เหมาะสมในชีวิตประจำวันได้</td>
+      <td><label><input type="radio" name="q20" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q20" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q20" value="2"> 2</label></td>
+    </tr><tr class="domain-row"><td colspan="5">ด้านที่ 5 การออกกำลังกาย</td></tr>
+    <tr class="item-row" data-item="21">
+      <td class="num">21</td>
+      <td class="question">อธิบายประโยชน์ของการออกกำลังกายต่อการควบคุมเบาหวานได้</td>
+      <td><label><input type="radio" name="q21" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q21" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q21" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="22">
+      <td class="num">22</td>
+      <td class="question">เลือกชนิดการออกกำลังกายที่เหมาะกับตนเองได้</td>
+      <td><label><input type="radio" name="q22" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q22" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q22" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="23">
+      <td class="num">23</td>
+      <td class="question">ทราบความถี่และระยะเวลาการออกกำลังกายตามคำแนะนำ</td>
+      <td><label><input type="radio" name="q23" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q23" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q23" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="24">
+      <td class="num">24</td>
+      <td class="question">ทราบวิธีป้องกันภาวะน้ำตาลต่ำขณะ/หลังออกกำลังกาย</td>
+      <td><label><input type="radio" name="q24" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q24" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q24" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="25">
+      <td class="num">25</td>
+      <td class="question">ทราบข้อควรระวังหรือกรณีที่ควรงดออกกำลังกายและปรึกษาบุคลากรสุขภาพ</td>
+      <td><label><input type="radio" name="q25" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q25" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q25" value="2"> 2</label></td>
+    </tr><tr class="domain-row"><td colspan="5">ด้านที่ 6 การดูแลเท้าและป้องกันภาวะแทรกซ้อน</td></tr>
+    <tr class="item-row" data-item="26">
+      <td class="num">26</td>
+      <td class="question">ตรวจเท้าด้วยตนเองเป็นประจำและสังเกตแผล/รอยแดง/บวมได้</td>
+      <td><label><input type="radio" name="q26" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q26" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q26" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="27">
+      <td class="num">27</td>
+      <td class="question">ดูแลความสะอาดและเช็ดเท้าให้แห้ง โดยเฉพาะซอกนิ้ว</td>
+      <td><label><input type="radio" name="q27" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q27" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q27" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="28">
+      <td class="num">28</td>
+      <td class="question">เลือกใช้รองเท้าที่เหมาะสมและหลีกเลี่ยงการเดินเท้าเปล่า</td>
+      <td><label><input type="radio" name="q28" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q28" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q28" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="29">
+      <td class="num">29</td>
+      <td class="question">ตัดเล็บและดูแลผิวหนังบริเวณเท้าอย่างเหมาะสม</td>
+      <td><label><input type="radio" name="q29" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q29" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q29" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="30">
+      <td class="num">30</td>
+      <td class="question">ทราบอาการผิดปกติของเท้าที่ควรมาพบแพทย์/พยาบาล</td>
+      <td><label><input type="radio" name="q30" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q30" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q30" value="2"> 2</label></td>
+    </tr><tr class="domain-row"><td colspan="5">ด้านที่ 7 การสังเกตอาการผิดปกติและภาวะฉุกเฉิน</td></tr>
+    <tr class="item-row" data-item="31">
+      <td class="num">31</td>
+      <td class="question">บอกอาการสำคัญของภาวะน้ำตาลต่ำได้</td>
+      <td><label><input type="radio" name="q31" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q31" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q31" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="32">
+      <td class="num">32</td>
+      <td class="question">อธิบายการแก้ไขภาวะน้ำตาลต่ำเบื้องต้นตามคำแนะนำได้ <span class="critical">Critical</span></td>
+      <td><label><input type="radio" name="q32" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q32" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q32" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="33">
+      <td class="num">33</td>
+      <td class="question">บอกอาการสำคัญของภาวะน้ำตาลสูงได้</td>
+      <td><label><input type="radio" name="q33" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q33" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q33" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="34">
+      <td class="num">34</td>
+      <td class="question">ทราบสัญญาณอันตรายที่ต้องรีบมารับการรักษา เช่น ซึม ชัก หมดสติ อาเจียนมาก หายใจผิดปกติ</td>
+      <td><label><input type="radio" name="q34" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q34" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q34" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="35">
+      <td class="num">35</td>
+      <td class="question">ทราบช่องทางติดต่อสถานพยาบาลเมื่อเกิดปัญหาหลังจำหน่าย</td>
+      <td><label><input type="radio" name="q35" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q35" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q35" value="2"> 2</label></td>
+    </tr><tr class="domain-row"><td colspan="5">ด้านที่ 8 ผู้ดูแล ครอบครัว และการติดตามต่อเนื่อง</td></tr>
+    <tr class="item-row" data-item="36">
+      <td class="num">36</td>
+      <td class="question">มีผู้ดูแล/ครอบครัวที่สามารถช่วยดูแลเมื่อจำเป็น</td>
+      <td><label><input type="radio" name="q36" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q36" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q36" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="37">
+      <td class="num">37</td>
+      <td class="question">ผู้ป่วยหรือผู้ดูแลเข้าใจแผนการรักษาและการดูแลต่อเนื่องที่บ้าน</td>
+      <td><label><input type="radio" name="q37" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q37" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q37" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="38">
+      <td class="num">38</td>
+      <td class="question">ทราบวัน เวลา และสถานที่นัดติดตาม</td>
+      <td><label><input type="radio" name="q38" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q38" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q38" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="39">
+      <td class="num">39</td>
+      <td class="question">มีความพร้อมด้านยา อุปกรณ์ตรวจน้ำตาล และการเดินทางมาตามนัด</td>
+      <td><label><input type="radio" name="q39" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q39" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q39" value="2"> 2</label></td>
+    </tr>
+    <tr class="item-row" data-item="40">
+      <td class="num">40</td>
+      <td class="question">สามารถอธิบายแผนการดูแลตนเองหลังกลับบ้านด้วยวิธี Teach-back ได้</td>
+      <td><label><input type="radio" name="q40" value="0"> 0</label></td>
+      <td><label><input type="radio" name="q40" value="1"> 1</label></td>
+      <td><label><input type="radio" name="q40" value="2"> 2</label></td>
+    </tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section class="card">
+    <h2 style="margin-top:0">สรุปคะแนนและการแปลผล</h2>
+    <div class="result">
+      <div class="metric"><div>คะแนนรวม</div><div class="big"><span id="totalScore">0</span> / 80</div></div>
+      <div class="metric"><div>คิดเป็น</div><div class="big"><span id="percent">0</span>%</div></div>
+      <div id="statusBox" class="status neutral">ยังประเมินไม่ครบ</div>
+    </div>
+    <div id="criticalWarning" class="warning"></div>
+    <div class="small" style="margin-top:10px">
+      สีเขียว 64–80 คะแนน (≥80%) = พร้อมจำหน่าย · สีเหลือง 48–63 คะแนน (60–79%) = ต้องให้ความรู้/ฝึกทักษะเพิ่มเติมและประเมินซ้ำ · สีแดง 0–47 คะแนน (&lt;60%) = ยังไม่พร้อม ต้องวางแผนแก้ไขก่อนจำหน่าย
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="grid">
+      <label class="field">ปัญหา/ความต้องการเพิ่มเติม<textarea id="problems"></textarea></label>
+      <label class="field">แผนการสอน/แก้ไข<textarea id="plan"></textarea></label>
+      <label class="field">ผลการประเมินซ้ำ<textarea id="reassess"></textarea></label>
+      <label class="field">ผู้ประเมิน<input id="assessor" type="text" placeholder="ชื่อพยาบาลวิชาชีพ"></label>
+    </div>
+    <div class="actions">
+      <button class="primary" onclick="window.print()">พิมพ์ / บันทึกเป็น PDF</button>
+      <button class="secondary" onclick="saveDraft()">บันทึกแบบร่างในเครื่อง</button>
+      <button class="secondary" onclick="loadDraft()">เรียกคืนแบบร่าง</button>
+      <button class="danger" onclick="clearForm()">ล้างแบบประเมิน</button>
+    </div>
+  </section>
+
+  <section class="card footer-note">
+    Critical Items ตามแบบประเมิน: การฉีดอินซูลิน (ถ้ามี), การใช้เครื่องตรวจน้ำตาล (ถ้าจำเป็นตามแผน), และการจัดการภาวะน้ำตาลต่ำ ต้องผ่านการสาธิต/Teach-back ตามความเหมาะสม แม้คะแนนรวมจะผ่านเกณฑ์
+  </section>
+</div>
+
+<script>
+const criticalItems = [9,11,32];
+
+function updateScore(){
+  let total=0, answered=0, failedCritical=[];
+  for(let i=1;i<=40;i++){
+    const picked=document.querySelector(`input[name="q${i}"]:checked`);
+    if(picked){
+      answered++;
+      const v=Number(picked.value);
+      total+=v;
+      if(criticalItems.includes(i) && v<2) failedCritical.push(i);
+    }
+  }
+  const pct=Math.round((total/80)*100);
+  document.getElementById('totalScore').textContent=total;
+  document.getElementById('percent').textContent=pct;
+  document.getElementById('answeredText').textContent=`ตอบแล้ว ${answered} / 40 ข้อ`;
+  document.getElementById('progressBar').style.width=`${answered/40*100}%`;
+
+  const box=document.getElementById('statusBox');
+  box.className='status neutral';
+  if(answered<40){
+    box.textContent='ยังประเมินไม่ครบ';
+  } else if(total>=64){
+    box.className='status green';
+    box.textContent='พร้อมจำหน่าย';
+  } else if(total>=48){
+    box.className='status yellow';
+    box.textContent='ต้องให้ความรู้/ฝึกทักษะเพิ่ม และประเมินซ้ำ';
+  } else {
+    box.className='status red';
+    box.textContent='ยังไม่พร้อม ต้องวางแผนแก้ไขก่อนจำหน่าย';
+  }
+
+  const warn=document.getElementById('criticalWarning');
+  if(failedCritical.length){
+    warn.style.display='block';
+    warn.textContent='⚠ Critical Items ที่ยังไม่ผ่านระดับ 2: ข้อ ' + failedCritical.join(', ') + ' — ควรสาธิต/Teach-back และประเมินซ้ำตามความเหมาะสม';
+  } else {
+    warn.style.display='none';
+    warn.textContent='';
+  }
+}
+
+document.querySelectorAll('input[type=radio]').forEach(el=>el.addEventListener('change',updateScore));
+
+const textIds=['patientName','hn','an','assessDate','ward','problems','plan','reassess','assessor'];
+
+function saveDraft(){
+  const data={fields:{},scores:{}};
+  textIds.forEach(id=>data.fields[id]=document.getElementById(id).value);
+  for(let i=1;i<=40;i++){
+    const p=document.querySelector(`input[name="q${i}"]:checked`);
+    if(p) data.scores[i]=p.value;
+  }
+  localStorage.setItem('diabDischargeCareDraft',JSON.stringify(data));
+  alert('บันทึกแบบร่างในเครื่องนี้แล้ว');
+}
+
+function loadDraft(){
+  const raw=localStorage.getItem('diabDischargeCareDraft');
+  if(!raw) return alert('ยังไม่มีแบบร่างที่บันทึกไว้');
+  const data=JSON.parse(raw);
+  textIds.forEach(id=>{if(data.fields && data.fields[id]!==undefined) document.getElementById(id).value=data.fields[id]});
+  if(data.scores) Object.entries(data.scores).forEach(([i,v])=>{
+    const el=document.querySelector(`input[name="q${i}"][value="${v}"]`);
+    if(el) el.checked=true;
+  });
+  updateScore();
+}
+
+function clearForm(){
+  if(!confirm('ต้องการล้างข้อมูลทั้งหมดหรือไม่?')) return;
+  document.querySelectorAll('input[type=text], input[type=date], textarea').forEach(el=>el.value='');
+  document.querySelectorAll('input[type=radio]').forEach(el=>el.checked=false);
+  updateScore();
+}
+
+document.getElementById('assessDate').value = new Date().toISOString().slice(0,10);
+updateScore();
+</script>
+</body>
+</html>
